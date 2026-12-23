@@ -119,6 +119,29 @@
       margin-bottom: 0;
     }
     
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 4px;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    
+    [contenteditable="true"]:hover {
+      background: #fff9e6;
+      box-shadow: 0 0 0 2px #fff9e6;
+    }
+    
+    [contenteditable="true"]:focus {
+      background: #fff;
+      box-shadow: 0 0 0 2px #1a1a1a;
+    }
+    
+    .edit-hint {
+      font-size: 0.8rem;
+      color: #bbb;
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+    
     .chess-game {
       background: #fff;
       border: 1px solid #e5e5e5;
@@ -302,6 +325,16 @@
       background: #eee;
     }
     
+    .btn-danger {
+      background: #fff;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    
+    .btn-danger:hover {
+      background: #fef2f2;
+    }
+    
     .chapter-selector {
       display: flex;
       gap: 0.5rem;
@@ -322,6 +355,13 @@
       color: #dc2626;
       font-size: 0.9rem;
       margin-top: 0.5rem;
+    }
+    
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
     }
     
     @media (max-width: 768px) {
@@ -356,8 +396,13 @@
 <body>
   <div class="layout">
     <main class="content">
-      <h1>Schaakboek</h1>
-      <p class="subtitle">An interactive chess book</p>
+      <h1 contenteditable="true" id="book-title">Schaakboek</h1>
+      <p class="subtitle" contenteditable="true" id="book-subtitle">An interactive chess book</p>
+      <p class="edit-hint">Click any text to edit it. Changes are saved in your browser.</p>
+
+      <div class="toolbar">
+        <button class="btn btn-danger" onclick="resetAll()">Reset to Defaults</button>
+      </div>
 
       <div class="add-game-section">
         <h3>Add a Game to a Chapter</h3>
@@ -391,7 +436,7 @@
   </div>
 
   <script>
-    const chapters = [
+    const defaultChapters = [
       {
         id: 'ch1',
         number: 1,
@@ -415,7 +460,50 @@
       }
     ];
 
+    let chapters = JSON.parse(JSON.stringify(defaultChapters));
     const pieceMap = { 'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙', 'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟' };
+
+    const STORAGE_KEY = 'schaakboek-content';
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          if (data.title) document.getElementById('book-title').textContent = data.title;
+          if (data.subtitle) document.getElementById('book-subtitle').textContent = data.subtitle;
+          if (data.chapters) {
+            data.chapters.forEach((savedChapter, idx) => {
+              if (chapters[idx]) {
+                if (savedChapter.title) chapters[idx].title = savedChapter.title;
+                if (savedChapter.content) chapters[idx].content = savedChapter.content;
+              }
+            });
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load from storage:', e);
+      }
+    }
+
+    function saveToStorage() {
+      const data = {
+        title: document.getElementById('book-title').textContent,
+        subtitle: document.getElementById('book-subtitle').textContent,
+        chapters: chapters.map(c => ({ title: c.title, content: c.content }))
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function resetAll() {
+      if (confirm('Reset all text to defaults? This cannot be undone.')) {
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById('book-title').textContent = 'Schaakboek';
+        document.getElementById('book-subtitle').textContent = 'An interactive chess book';
+        chapters = JSON.parse(JSON.stringify(defaultChapters));
+        renderChapters();
+      }
+    }
 
     function parsePgn(pgn) {
       try {
@@ -468,8 +556,8 @@
         
         chapterEl.innerHTML = `
           <div class="chapter-number">Chapter ${chapter.number}</div>
-          <h2>${chapter.title}</h2>
-          ${chapter.content}
+          <h2 contenteditable="true" data-chapter-idx="${idx}" data-field="title">${chapter.title}</h2>
+          <div contenteditable="true" data-chapter-idx="${idx}" data-field="content">${chapter.content}</div>
           <div id="games-${chapter.id}">${gamesHtml}</div>
         `;
         
@@ -478,6 +566,17 @@
         chapter.games.forEach((game, gameIdx) => {
           updateBoard(chapter.id, gameIdx, 0);
           updateMoveList(chapter.id, gameIdx);
+        });
+      });
+      
+      // Add blur listeners to save on edit
+      document.querySelectorAll('[contenteditable="true"][data-chapter-idx]').forEach(el => {
+        el.addEventListener('blur', () => {
+          const idx = parseInt(el.dataset.chapterIdx);
+          const field = el.dataset.field;
+          chapters[idx][field] = el.innerHTML;
+          saveToStorage();
+          updateNav();
         });
       });
       
@@ -640,8 +739,14 @@
       });
     }
 
-    // Load sample PGNs on start
+    // Save book title/subtitle on edit
+    document.getElementById('book-title').addEventListener('blur', saveToStorage);
+    document.getElementById('book-subtitle').addEventListener('blur', saveToStorage);
+
+    // Load sample PGNs and render on start
     window.addEventListener('load', () => {
+      loadFromStorage();
+      
       const samplePgn1 = `[Event "Italian Game"]
 [Site "?"]
 [Date "2024.01.15"]
