@@ -3,33 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chess Blog</title>
+  <title>Schaakboek</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     
     body {
-      font-family: 'Georgia', serif;
-      background: #f5f5f0;
-      color: #2c2c2c;
-      line-height: 1.6;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: #fafafa;
+      color: #1a1a1a;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
     }
     
     .layout {
       display: grid;
-      grid-template-columns: 1fr 280px;
+      grid-template-columns: 1fr 300px;
       min-height: 100vh;
     }
     
     .content {
-      padding: 2rem 3rem;
-      max-width: 800px;
+      padding: 3rem 4rem;
+      max-width: 720px;
     }
     
     .sidebar {
-      background: #2c2c2c;
-      color: #f5f5f0;
-      padding: 2rem 1.5rem;
+      background: #1a1a1a;
+      color: #fafafa;
+      padding: 3rem 2rem;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -37,142 +38,107 @@
     }
     
     .sidebar h2 {
-      font-size: 0.85rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 2px;
-      color: #888;
-      margin-bottom: 1rem;
+      letter-spacing: 3px;
+      color: #666;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
     }
     
     .sidebar nav a {
       display: block;
-      color: #f5f5f0;
+      color: #999;
       text-decoration: none;
-      padding: 0.4rem 0;
-      font-size: 0.95rem;
+      padding: 0.5rem 0;
+      font-size: 0.9rem;
       border-left: 2px solid transparent;
-      padding-left: 0.75rem;
-      margin-left: -0.75rem;
+      padding-left: 1rem;
+      margin-left: -1rem;
       transition: all 0.2s;
+      line-height: 1.4;
     }
     
     .sidebar nav a:hover, .sidebar nav a.active {
-      border-left-color: #d4a853;
-      color: #d4a853;
+      border-left-color: #fff;
+      color: #fff;
+    }
+    
+    .sidebar nav a .chapter-num {
+      color: #555;
+      font-size: 0.8rem;
+      margin-right: 0.5rem;
+    }
+    
+    .sidebar nav a.active .chapter-num {
+      color: #888;
     }
     
     h1 {
-      font-size: 2.5rem;
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -1px;
       margin-bottom: 0.5rem;
-      color: #1a1a1a;
     }
     
     .subtitle {
-      color: #666;
-      font-style: italic;
-      margin-bottom: 2rem;
-    }
-    
-    .editor-section {
-      background: white;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin-bottom: 2rem;
-    }
-    
-    .editor-section h3 {
-      margin-bottom: 1rem;
-      color: #444;
-      font-size: 1.1rem;
-    }
-    
-    .editor-toolbar {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-    
-    .editor-toolbar button {
-      padding: 0.4rem 0.8rem;
-      border: 1px solid #ccc;
-      background: #f9f9f9;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: all 0.15s;
-    }
-    
-    .editor-toolbar button:hover {
-      background: #eee;
-    }
-    
-    .editor-toolbar button.primary {
-      background: #2c2c2c;
-      color: white;
-      border-color: #2c2c2c;
-    }
-    
-    .editor-toolbar button.primary:hover {
-      background: #444;
-    }
-    
-    #editor {
-      min-height: 200px;
-      padding: 1rem;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      font-family: 'Georgia', serif;
-      font-size: 1rem;
-      line-height: 1.7;
-      outline: none;
-    }
-    
-    #editor:focus {
-      border-color: #d4a853;
-    }
-    
-    .published-post {
-      margin-bottom: 3rem;
-    }
-    
-    .published-post h2 {
-      font-size: 1.8rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .post-meta {
       color: #888;
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
+      font-size: 1.1rem;
+      margin-bottom: 4rem;
+      font-weight: 300;
     }
     
-    .post-content {
+    .chapter {
+      margin-bottom: 5rem;
+      scroll-margin-top: 2rem;
+    }
+    
+    .chapter-number {
+      font-size: 0.85rem;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .chapter h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-bottom: 1.5rem;
+    }
+    
+    .chapter p {
+      margin-bottom: 1.5rem;
       font-size: 1.05rem;
+      color: #333;
     }
     
-    .post-content p {
-      margin-bottom: 1rem;
+    .chapter p:last-child {
+      margin-bottom: 0;
     }
     
     .chess-game {
-      background: white;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin: 1.5rem 0;
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
       display: flex;
-      gap: 2rem;
+      gap: 2.5rem;
       align-items: flex-start;
       flex-wrap: wrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
     
     .chess-board {
       display: grid;
-      grid-template-columns: repeat(8, 48px);
-      grid-template-rows: repeat(8, 48px);
-      border: 2px solid #2c2c2c;
+      grid-template-columns: repeat(8, 52px);
+      grid-template-rows: repeat(8, 52px);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
       flex-shrink: 0;
     }
     
@@ -180,8 +146,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
-      cursor: default;
+      font-size: 36px;
       user-select: none;
     }
     
@@ -190,92 +155,173 @@
     
     .chess-info {
       flex: 1;
-      min-width: 200px;
+      min-width: 240px;
     }
     
     .chess-info h4 {
-      margin-bottom: 0.5rem;
-      color: #333;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
     }
     
     .chess-info .meta {
-      font-size: 0.9rem;
-      color: #666;
-      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 1.5rem;
     }
     
     .chess-controls {
       display: flex;
       gap: 0.5rem;
-      margin-top: 1rem;
+      margin-bottom: 1rem;
     }
     
     .chess-controls button {
-      padding: 0.4rem 0.8rem;
-      border: 1px solid #ccc;
-      background: #f9f9f9;
-      border-radius: 4px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #e0e0e0;
+      background: #fff;
+      border-radius: 6px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
     }
     
     .chess-controls button:hover {
+      background: #f5f5f5;
+      border-color: #ccc;
+    }
+    
+    .chess-controls button:active {
       background: #eee;
     }
     
     .move-list {
-      max-height: 200px;
+      max-height: 180px;
       overflow-y: auto;
-      font-family: monospace;
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
       font-size: 0.85rem;
-      background: #f9f9f9;
-      padding: 0.5rem;
-      border-radius: 4px;
-      margin-top: 0.5rem;
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      padding: 0.75rem;
+      line-height: 1.8;
     }
     
-    .move-list span { margin-right: 0.5rem; }
-    .move-list .current { color: #d4a853; font-weight: bold; }
-    
-    .pgn-input-section {
-      background: #fff8e6;
-      border: 1px solid #e0d0a0;
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin-bottom: 2rem;
+    .move-list .move-num {
+      color: #bbb;
+      margin-right: 0.4rem;
     }
     
-    .pgn-input-section h3 {
+    .move-list .move {
+      color: #666;
+      margin-right: 0.4rem;
+      cursor: pointer;
+      padding: 0.1rem 0.2rem;
+      border-radius: 3px;
+    }
+    
+    .move-list .move:hover {
+      background: #eee;
+    }
+    
+    .move-list .move.current {
+      color: #1a1a1a;
+      font-weight: 600;
+      background: #f0f0f0;
+    }
+    
+    .add-game-section {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 3rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .add-game-section h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
       margin-bottom: 0.5rem;
     }
     
-    .pgn-input-section p {
+    .add-game-section p {
       font-size: 0.9rem;
-      color: #666;
+      color: #888;
       margin-bottom: 1rem;
     }
     
     #pgn-input {
       width: 100%;
-      min-height: 100px;
-      padding: 0.75rem;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      font-family: monospace;
+      min-height: 120px;
+      padding: 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: 'SF Mono', Monaco, monospace;
       font-size: 0.85rem;
       resize: vertical;
-      margin-bottom: 0.75rem;
-    }
-    
-    .empty-state {
-      text-align: center;
-      padding: 4rem 2rem;
-      color: #999;
-    }
-    
-    .empty-state h2 {
       margin-bottom: 1rem;
-      color: #666;
+      line-height: 1.5;
+    }
+    
+    #pgn-input:focus {
+      outline: none;
+      border-color: #1a1a1a;
+    }
+    
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    
+    .btn-primary {
+      background: #1a1a1a;
+      color: #fff;
+    }
+    
+    .btn-primary:hover {
+      background: #333;
+    }
+    
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #1a1a1a;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .btn-secondary:hover {
+      background: #eee;
+    }
+    
+    .chapter-selector {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .chapter-selector select {
+      padding: 0.6rem 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+      cursor: pointer;
+    }
+    
+    .error-message {
+      color: #dc2626;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
     }
     
     @media (max-width: 768px) {
@@ -286,12 +332,23 @@
         position: static;
         height: auto;
         order: -1;
+        padding: 1.5rem;
       }
       .content {
-        padding: 1.5rem;
+        padding: 2rem 1.5rem;
       }
       .chess-game {
         flex-direction: column;
+      }
+      .chess-board {
+        grid-template-columns: repeat(8, 40px);
+        grid-template-rows: repeat(8, 40px);
+      }
+      .chess-square {
+        font-size: 28px;
+      }
+      h1 {
+        font-size: 2rem;
       }
     }
   </style>
@@ -299,12 +356,19 @@
 <body>
   <div class="layout">
     <main class="content">
-      <h1>Chess Blog</h1>
-      <p class="subtitle">Thoughts, analysis, and games</p>
+      <h1>Schaakboek</h1>
+      <p class="subtitle">An interactive chess book</p>
 
-      <div class="pgn-input-section">
-        <h3>Add a Chess Game</h3>
-        <p>Paste a PGN below to embed a game in your post.</p>
+      <div class="add-game-section">
+        <h3>Add a Game to a Chapter</h3>
+        <p>Paste a PGN and choose which chapter to add it to.</p>
+        <div class="chapter-selector">
+          <select id="chapter-select">
+            <option value="0">Chapter 1: The Opening</option>
+            <option value="1">Chapter 2: Tactics</option>
+            <option value="2">Chapter 3: Endgames</option>
+          </select>
+        </div>
         <textarea id="pgn-input" placeholder='[Event "Casual Game"]
 [Site "?"]
 [Date "2024.01.01"]
@@ -312,234 +376,66 @@
 [Black "Player2"]
 [Result "1-0"]
 
-1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...'></textarea>
-        <div class="editor-toolbar">
-          <button class="primary" onclick="addGameToEditor()">Insert Game at Cursor</button>
-          <button onclick="previewPgn()">Preview</button>
-        </div>
-        <div id="pgn-preview"></div>
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O'></textarea>
+        <button class="btn btn-primary" onclick="addGameToChapter()">Add Game</button>
+        <div id="pgn-error"></div>
       </div>
 
-      <div class="editor-section">
-        <h3>Write Your Post</h3>
-        <div class="editor-toolbar">
-          <button onclick="formatText('bold')"><strong>B</strong></button>
-          <button onclick="formatText('italic')"><em>I</em></button>
-          <button onclick="formatText('heading')">H2</button>
-          <button onclick="formatText('paragraph')">P</button>
-        </div>
-        <div id="editor" contenteditable="true" placeholder="Start writing your blog post..."></div>
-        <div class="editor-toolbar" style="margin-top: 1rem;">
-          <button class="primary" onclick="publishPost()">Publish Post</button>
-          <button onclick="clearEditor()">Clear</button>
-        </div>
-      </div>
-
-      <div id="posts">
-        <div class="empty-state">
-          <h2>No posts yet</h2>
-          <p>Write your first post above, or import a PGN to get started.</p>
-        </div>
-      </div>
+      <div id="chapters"></div>
     </main>
 
     <aside class="sidebar">
-      <h2>Navigation</h2>
-      <nav id="nav">
-        <a href="#" onclick="scrollToTop(); return false;" class="active">Home</a>
-        <a href="#write" onclick="scrollToWrite(); return false;">Write</a>
-        <a href="#games" onclick="scrollToGames(); return false;">Games</a>
-        <div id="nav-posts"></div>
-      </nav>
+      <h2>Contents</h2>
+      <nav id="nav"></nav>
     </aside>
   </div>
 
   <script>
-    let gamesData = [];
-    let currentGameIndex = 0;
-    let postCounter = 0;
+    const chapters = [
+      {
+        id: 'ch1',
+        number: 1,
+        title: 'The Opening',
+        content: `<p>The opening is the foundation of your game. A solid opening setup gives you options in the middlegame and avoids early trouble.</p><p>Key principles: control the center, develop your pieces, and don't move the same piece twice without reason.</p>`,
+        games: []
+      },
+      {
+        id: 'ch2',
+        number: 2,
+        title: 'Tactics',
+        content: `<p>Tactics are the shortcuts in chess. Forks, pins, skewers, and discovered attacks win material and games.</p><p>Always look for checks, captures, and threats before and after your opponent's move.</p>`,
+        games: []
+      },
+      {
+        id: 'ch3',
+        number: 3,
+        title: 'Endgames',
+        content: `<p>Endgames decide close games. King activity, pawn promotion, and basic checkmates are essential skills.</p><p>Learn the basic endgames: king and pawn, opposite-colored bishops, and rook endings.</p>`,
+        games: []
+      }
+    ];
 
-    // Initialize with a sample game
-    window.addEventListener('load', () => {
-      const samplePgn = `[Event "Sample Game"]
-[Site "?"]
-[Date "2024.01.15"]
-[Round "?"]
-[White "Magnus Carlsen"]
-[Black "Hikaru Nakamura"]
-[Result "1-0"]
-[ECO "B90"]
-
-1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5
-7. Nb3 Be6 8. f3 Be7 9. Qd2 O-O 10. O-O-O Nbd7 11. g4 b5
-12. g5 b4 13. Ne2 Ne8 14. f4 a5 15. f5 a4 16. Nbd4 exd4
-17. Nxd4 Nc7 18. Kb1 b3 19. axb3 axb3 20. Na4 Na6
-21. Nc5 Nxc5 22. Bxc5 Nc7 23. Be3 d5 24. exd5 Nxd5
-25. Bxb3 Be6 26. Bxe6 fxe6 27. Qg5 Qd7 28. Qxe7 Qxe7
-29. Bxe7 Kxe7 30. Rhf1 Rhf8 31. Rf3 Ne7 32. Rg3 Rf6
-33. Rg7+ Kf8 34. Rxf6+ gxf6 35. Rc7 Re8 36. Rc8+ Ke7
-37. Rxe8+ Kxe8 38. Kc2 Kf7 39. Ka3 Ke6 40. Kb4 Kd5
-41. Kc5 Kc6 42. Kb6 Kb7 43. Ka7 Ka8 44. Kb8 1-0`;
-      document.getElementById('pgn-input').value = samplePgn;
-    });
+    const pieceMap = { 'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙', 'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟' };
 
     function parsePgn(pgn) {
       try {
         const chess = new Chess();
         chess.loadPgn(pgn);
-        const header = chess.getHeaders();
-        const moves = [];
-        const tempChess = new Chess();
-        tempChess.loadPgn(pgn);
-        while (true) {
-          const move = tempChess.move();
-          if (move === null && tempChess.history().length === 0) break;
-          const hist = tempChess.history({ verbose: true });
-          if (hist.length === 0) break;
-          moves.push(hist[hist.length - 1]);
-          if (tempChess.game_over()) break;
-          // Check if no more moves
-          const testChess = new Chess();
-          testChess.loadPgn(pgn);
-          if (testChess.history().length <= moves.length) break;
-        }
-        // Simpler: just get history
-        const history = chess.history({ verbose: true });
-        return {
-          headers: header,
-          moves: history,
-          finalFen: chess.fen()
-        };
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function parsePgnSimple(pgn) {
-      try {
-        const chess = new Chess();
-        chess.loadPgn(pgn);
         const headers = chess.getHeaders();
         const history = chess.history({ verbose: true });
+        
+        if (history.length === 0) {
+          throw new Error('No moves found in PGN');
+        }
+        
         return { headers, moves: history };
       } catch (e) {
-        return null;
+        return { error: e.message };
       }
-    }
-
-    function previewPgn() {
-      const pgn = document.getElementById('pgn-input').value.trim();
-      if (!pgn) return;
-      const parsed = parsePgnSimple(pgn);
-      const preview = document.getElementById('pgn-preview');
-      if (!parsed) {
-        preview.innerHTML = '<p style="color: red;">Invalid PGN</p>';
-        return;
-      }
-      preview.innerHTML = `
-        <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 4px;">
-          <strong>${parsed.headers.White || 'White'} vs ${parsed.headers.Black || 'Black'}</strong>
-          <br><span style="color: #666;">${parsed.headers.Result || '*'} | ${parsed.moves.length} moves</span>
-        </div>
-      `;
-    }
-
-    function addGameToEditor() {
-      const pgn = document.getElementById('pgn-input').value.trim();
-      if (!pgn) return;
-      const parsed = parsePgnSimple(pgn);
-      if (!parsed) {
-        alert('Invalid PGN');
-        return;
-      }
-      const gameId = 'game-' + Date.now();
-      gamesData.push({ id: gameId, ...parsed, currentMove: 0 });
-      
-      const editor = document.getElementById('editor');
-      const placeholder = document.createElement('div');
-      placeholder.className = 'chess-game-placeholder';
-      placeholder.dataset.gameId = gameId;
-      placeholder.innerHTML = `<p>[Chess game will be inserted here]</p>`;
-      
-      const sel = window.getSelection();
-      if (sel.rangeCount > 0) {
-        sel.getRangeAt(0).insertNode(placeholder);
-      } else {
-        editor.appendChild(placeholder);
-      }
-      
-      // Add a paragraph after
-      const p = document.createElement('p');
-      p.innerHTML = '<br>';
-      placeholder.parentNode.insertBefore(p, placeholder.nextSibling);
-      
-      renderGame(gameId);
-      updateNav();
-    }
-
-    function renderGame(gameId) {
-      const game = gamesData.find(g => g.id === gameId);
-      if (!game) return;
-      
-      const gameHtml = `
-        <div class="chess-game" data-game-id="${gameId}">
-          <div class="chess-board" id="board-${gameId}"></div>
-          <div class="chess-info">
-            <h4>${game.headers.White || 'White'} vs ${game.headers.Black || 'Black'}</h4>
-            <div class="meta">
-              ${game.headers.Date || ''} | ${game.headers.Event || 'Casual Game'} | Result: ${game.headers.Result || '*'}
-            </div>
-            <div class="chess-controls">
-              <button onclick="navigateMove('${gameId}', 'first')">|&lt;</button>
-              <button onclick="navigateMove('${gameId}', 'prev')">&lt;</button>
-              <button onclick="navigateMove('${gameId}', 'next')">&gt;</button>
-              <button onclick="navigateMove('${gameId}', 'last')">&gt;|</button>
-            </div>
-            <div class="move-list" id="moves-${gameId}"></div>
-          </div>
-        </div>
-      `;
-      
-      const placeholder = document.querySelector(`[data-game-id="${gameId}"]`);
-      if (placeholder) {
-        placeholder.outerHTML = gameHtml;
-        updateBoard(gameId, 0);
-        updateMoveList(gameId);
-      }
-    }
-
-    function updateBoard(gameId, moveIndex) {
-      const game = gamesData.find(g => g.id === gameId);
-      if (!game) return;
-      game.currentMove = moveIndex;
-      
-      const chess = new Chess();
-      for (let i = 0; i < moveIndex; i++) {
-        chess.move(game.moves[i].san);
-      }
-      
-      const board = document.getElementById('board-' + gameId);
-      if (!board) return;
-      
-      const fen = chess.fen();
-      const boardMap = fenToBoard(fen);
-      const pieceMap = { 'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙', 'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟' };
-      
-      let html = '';
-      for (let row = 0; row < 8; row++) {
-        for (let col = 0; col < 8; col++) {
-          const isLight = (row + col) % 2 === 0;
-          const piece = boardMap[row][col];
-          html += `<div class="chess-square ${isLight ? 'light' : 'dark'}">${piece ? pieceMap[piece] : ''}</div>`;
-        }
-      }
-      board.innerHTML = html;
-      updateMoveList(gameId);
     }
 
     function fenToBoard(fen) {
-      const parts = fen.split(' ');
-      const board = parts[0];
+      const board = fen.split(' ')[0];
       const rows = board.split('/');
       const result = [];
       for (const row of rows) {
@@ -556,9 +452,106 @@
       return result;
     }
 
-    function updateMoveList(gameId) {
-      const game = gamesData.find(g => g.id === gameId);
+    function renderChapters() {
+      const container = document.getElementById('chapters');
+      container.innerHTML = '';
+      
+      chapters.forEach((chapter, idx) => {
+        const chapterEl = document.createElement('section');
+        chapterEl.className = 'chapter';
+        chapterEl.id = chapter.id;
+        
+        let gamesHtml = '';
+        chapter.games.forEach((game, gameIdx) => {
+          gamesHtml += renderGameHtml(chapter.id, gameIdx);
+        });
+        
+        chapterEl.innerHTML = `
+          <div class="chapter-number">Chapter ${chapter.number}</div>
+          <h2>${chapter.title}</h2>
+          ${chapter.content}
+          <div id="games-${chapter.id}">${gamesHtml}</div>
+        `;
+        
+        container.appendChild(chapterEl);
+        
+        chapter.games.forEach((game, gameIdx) => {
+          updateBoard(chapter.id, gameIdx, 0);
+          updateMoveList(chapter.id, gameIdx);
+        });
+      });
+      
+      updateNav();
+    }
+
+    function renderGameHtml(chapterId, gameIdx) {
+      const gameId = `${chapterId}-game-${gameIdx}`;
+      return `
+        <div class="chess-game" id="${gameId}">
+          <div class="chess-board" id="board-${gameId}"></div>
+          <div class="chess-info">
+            <h4 class="game-title"></h4>
+            <div class="meta game-meta"></div>
+            <div class="chess-controls">
+              <button onclick="navigateMove('${gameId}', 'first')" title="First move">⏮</button>
+              <button onclick="navigateMove('${gameId}', 'prev')" title="Previous">◀</button>
+              <button onclick="navigateMove('${gameId}', 'next')" title="Next">▶</button>
+              <button onclick="navigateMove('${gameId}', 'last')" title="Last move">⏭</button>
+            </div>
+            <div class="move-list" id="moves-${gameId}"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBoard(gameId, moveIndex) {
+      const [chapterId, , gameIdx] = gameId.split('-');
+      const chapter = chapters.find(c => c.id === chapterId);
+      if (!chapter) return;
+      const game = chapter.games[parseInt(gameIdx)];
       if (!game) return;
+      
+      game.currentMove = moveIndex;
+      
+      const chess = new Chess();
+      for (let i = 0; i < moveIndex && i < game.moves.length; i++) {
+        try {
+          chess.move(game.moves[i].san);
+        } catch (e) {
+          break;
+        }
+      }
+      
+      const board = document.getElementById('board-' + gameId);
+      if (!board) return;
+      
+      const boardMap = fenToBoard(chess.fen());
+      
+      let html = '';
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+          const isLight = (row + col) % 2 === 0;
+          const piece = boardMap[row][col];
+          html += `<div class="chess-square ${isLight ? 'light' : 'dark'}">${piece ? pieceMap[piece] : ''}</div>`;
+        }
+      }
+      board.innerHTML = html;
+      
+      const titleEl = document.querySelector(`#${gameId} .game-title`);
+      const metaEl = document.querySelector(`#${gameId} .game-meta`);
+      if (titleEl) titleEl.textContent = `${game.headers.White || 'White'} vs ${game.headers.Black || 'Black'}`;
+      if (metaEl) metaEl.textContent = `${game.headers.Date || ''} · ${game.headers.Event || 'Casual Game'} · ${game.headers.Result || '*'}`;
+      
+      updateMoveList(gameId);
+    }
+
+    function updateMoveList(gameId) {
+      const [chapterId, , gameIdx] = gameId.split('-');
+      const chapter = chapters.find(c => c.id === chapterId);
+      if (!chapter) return;
+      const game = chapter.games[parseInt(gameIdx)];
+      if (!game) return;
+      
       const list = document.getElementById('moves-' + gameId);
       if (!list) return;
       
@@ -568,8 +561,8 @@
         const moveNum = Math.floor(i / 2) + 1;
         const isWhite = i % 2 === 0;
         const cls = i === game.currentMove - 1 ? 'current' : '';
-        if (isWhite) html += `<span style="color:#888;">${moveNum}.</span> `;
-        html += `<span class="${cls}">${move.san}</span> `;
+        if (isWhite) html += `<span class="move-num">${moveNum}.</span> `;
+        html += `<span class="move ${cls}" onclick="navigateMove('${gameId}', 'to-${i + 1}')">${move.san}</span> `;
       }
       list.innerHTML = html;
       
@@ -578,76 +571,109 @@
     }
 
     function navigateMove(gameId, direction) {
-      const game = gamesData.find(g => g.id === gameId);
+      const [chapterId, , gameIdx] = gameId.split('-');
+      const chapter = chapters.find(c => c.id === chapterId);
+      if (!chapter) return;
+      const game = chapter.games[parseInt(gameIdx)];
       if (!game) return;
-      let newIndex = game.currentMove;
-      switch (direction) {
-        case 'first': newIndex = 0; break;
-        case 'last': newIndex = game.moves.length; break;
-        case 'prev': newIndex = Math.max(0, newIndex - 1); break;
-        case 'next': newIndex = Math.min(game.moves.length, newIndex + 1); break;
+      
+      let newIndex = game.currentMove || 0;
+      if (direction.startsWith('to-')) {
+        newIndex = parseInt(direction.replace('to-', ''));
+      } else {
+        switch (direction) {
+          case 'first': newIndex = 0; break;
+          case 'last': newIndex = game.moves.length; break;
+          case 'prev': newIndex = Math.max(0, newIndex - 1); break;
+          case 'next': newIndex = Math.min(game.moves.length, newIndex + 1); break;
+        }
       }
       updateBoard(gameId, newIndex);
     }
 
-    function formatText(cmd) {
-      document.execCommand(cmd === 'heading' ? 'formatBlock' : cmd, false, cmd === 'heading' ? 'h2' : null);
-    }
-
-    function publishPost() {
-      const editor = document.getElementById('editor');
-      const content = editor.innerHTML;
-      if (!content.trim() || content === '<br>') return;
+    function addGameToChapter() {
+      const pgn = document.getElementById('pgn-input').value.trim();
+      const chapterIdx = parseInt(document.getElementById('chapter-select').value);
+      const errorEl = document.getElementById('pgn-error');
+      errorEl.innerHTML = '';
       
-      postCounter++;
-      const postId = 'post-' + postCounter;
+      if (!pgn) {
+        errorEl.innerHTML = '<div class="error-message">Please paste a PGN first.</div>';
+        return;
+      }
       
-      const postDiv = document.createElement('div');
-      postDiv.className = 'published-post';
-      postDiv.id = postId;
-      postDiv.innerHTML = `
-        <h2>Post ${postCounter}</h2>
-        <div class="post-meta">Just now</div>
-        <div class="post-content">${content}</div>
-      `;
+      const parsed = parsePgn(pgn);
+      if (parsed.error) {
+        errorEl.innerHTML = `<div class="error-message">Error: ${parsed.error}</div>`;
+        return;
+      }
       
-      const posts = document.getElementById('posts');
-      const emptyState = posts.querySelector('.empty-state');
-      if (emptyState) emptyState.remove();
-      posts.appendChild(postDiv);
-      
-      // Re-render any game placeholders in the published post
-      postDiv.querySelectorAll('.chess-game-placeholder').forEach(ph => {
-        const gameId = ph.dataset.gameId;
-        if (gameId) renderGame(gameId);
+      const chapter = chapters[chapterIdx];
+      chapter.games.push({
+        headers: parsed.headers,
+        moves: parsed.moves,
+        currentMove: 0
       });
       
-      editor.innerHTML = '';
-      updateNav();
-    }
-
-    function clearEditor() {
-      document.getElementById('editor').innerHTML = '';
+      document.getElementById('pgn-input').value = '';
+      renderChapters();
+      
+      setTimeout(() => {
+        document.getElementById(chapter.id).scrollIntoView({ behavior: 'smooth' });
+      }, 100);
     }
 
     function updateNav() {
-      const navPosts = document.getElementById('nav-posts');
-      navPosts.innerHTML = '';
-      document.querySelectorAll('.published-post').forEach((post, i) => {
+      const nav = document.getElementById('nav');
+      nav.innerHTML = '';
+      chapters.forEach(chapter => {
         const a = document.createElement('a');
         a.href = '#';
-        a.textContent = 'Post ' + (i + 1);
+        a.innerHTML = `<span class="chapter-num">${chapter.number}</span>${chapter.title}`;
         a.onclick = (e) => {
           e.preventDefault();
-          post.scrollIntoView({ behavior: 'smooth' });
+          document.getElementById(chapter.id).scrollIntoView({ behavior: 'smooth' });
+          document.querySelectorAll('#nav a').forEach(el => el.classList.remove('active'));
+          a.classList.add('active');
         };
-        navPosts.appendChild(a);
+        nav.appendChild(a);
       });
     }
 
-    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-    function scrollToWrite() { document.querySelector('.editor-section').scrollIntoView({ behavior: 'smooth' }); }
-    function scrollToGames() { document.querySelector('.pgn-input-section').scrollIntoView({ behavior: 'smooth' }); }
+    // Load sample PGNs on start
+    window.addEventListener('load', () => {
+      const samplePgn1 = `[Event "Italian Game"]
+[Site "?"]
+[Date "2024.01.15"]
+[White "Player1"]
+[Black "Player2"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Nxc3 9. bxc3 Bxc3 10. Qb3 Bf6 11. Re1 Be7 12. Rxe4 d6 13. Bg5 Bxg5 14. Qxg5 O-O 15. Re1 Qd7 16. Re3 Rfe8 17. Qg4 Qxg4 18. Rxe8+ Rxe8 19. Rxe8+ Qxe8 20. Bxf7+ Kh8 21. Qxg7# 1-0`;
+      
+      const samplePgn2 = `[Event "Scholar's Mate Trap"]
+[Site "?"]
+[Date "2024.01.20"]
+[White "Player1"]
+[Black "Player2"]
+[Result "0-1"]
+
+1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 0-1`;
+      
+      chapters[0].games.push({
+        headers: { White: 'Player1', Black: 'Player2', Date: '2024.01.15', Event: 'Italian Game', Result: '1-0' },
+        moves: parsePgn(samplePgn1).moves || [],
+        currentMove: 0
+      });
+      
+      chapters[1].games.push({
+        headers: { White: 'Player1', Black: 'Player2', Date: '2024.01.20', Event: "Scholar's Mate", Result: '0-1' },
+        moves: parsePgn(samplePgn2).moves || [],
+        currentMove: 0
+      });
+      
+      renderChapters();
+    });
   </script>
 </body>
 </html>
