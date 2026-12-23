@@ -350,6 +350,12 @@
       margin-top: 0.5rem;
     }
     
+    .success-message {
+      color: #16a34a;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    
     .toolbar {
       display: flex;
       gap: 0.5rem;
@@ -402,10 +408,11 @@
     <main class="content">
       <h1 contenteditable="true" id="book-title">Schaakboek</h1>
       <p class="subtitle" contenteditable="true" id="book-subtitle">An interactive chess book</p>
-      <p class="edit-hint">Click any text to edit it. Changes are saved in your browser.</p>
+      <p class="edit-hint">Click any text to edit it. Click "Export" to download an updated HTML file.</p>
 
       <div class="toolbar">
         <button class="btn btn-secondary" onclick="addChapter()">+ Add Hoofdstuk</button>
+        <button class="btn btn-primary" onclick="exportBook()">Export to HTML</button>
       </div>
 
       <div class="add-game-section">
@@ -464,7 +471,7 @@
     let chapterCounter = 3;
     const pieceMap = { 'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙', 'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟' };
 
-    const STORAGE_KEY = 'schaakboek-content-v2';
+    const STORAGE_KEY = 'schaakboek-content-v3';
 
     function loadFromStorage() {
       try {
@@ -512,11 +519,9 @@
         games: []
       };
       chapters.push(newChapter);
-      // Renumber
       chapters.forEach((c, i) => c.number = i + 1);
       saveToStorage();
       renderChapters();
-      updateChapterSelect();
       setTimeout(() => {
         document.getElementById(newChapter.id).scrollIntoView({ behavior: 'smooth' });
       }, 100);
@@ -532,13 +537,11 @@
         chapters.forEach((c, i) => c.number = i + 1);
         saveToStorage();
         renderChapters();
-        updateChapterSelect();
       }
     }
 
     function parsePgn(pgn) {
       try {
-        // Extract headers
         const headers = {};
         const headerRegex = /\[(\w+)\s+"([^"]*)"\]/g;
         let match;
@@ -546,24 +549,22 @@
           headers[match[1]] = match[2];
         }
         
-        // Extract moves - remove headers and result, then split
         let movesText = pgn.replace(/\[.*?\]/g, '').trim();
         movesText = movesText.replace(/\d+\./g, ' ').replace(/\d+\.{3}/g, ' ');
         movesText = movesText.replace(/1-0|0-1|1\/2-1\/2|\*/g, '').trim();
         
         const sanMoves = movesText.split(/\s+/).filter(m => m.length > 0);
         
-        // Build moves with chess.js
         const chess = new Chess();
         const moves = [];
         for (const san of sanMoves) {
           try {
             const move = chess.move(san);
             if (move) {
-              moves.push({ san: move.san, from: move.from, to: move.to });
+              moves.push({ san: move.san });
             }
           } catch (e) {
-            console.warn('Could not parse move:', san, e.message);
+            console.warn('Could not parse move:', san);
             break;
           }
         }
@@ -624,11 +625,9 @@
         
         chapter.games.forEach((game, gameIdx) => {
           updateBoard(chapter.id, gameIdx, 0);
-          updateMoveList(chapter.id, gameIdx);
         });
       });
       
-      // Add blur listeners to save on edit
       document.querySelectorAll('[contenteditable="true"][data-chapter-idx]').forEach(el => {
         el.addEventListener('blur', () => {
           const idx = parseInt(el.dataset.chapterIdx);
@@ -660,7 +659,7 @@
     }
 
     function renderGameHtml(chapterId, gameIdx) {
-      const gameId = `${chapterId}-game-${gameIdx}`;
+      const gameId = `${chapterId}_game_${gameIdx}`;
       return `
         <div class="chess-game" id="${gameId}">
           <div class="chess-board" id="board-${gameId}"></div>
@@ -679,13 +678,19 @@
       `;
     }
 
-    function updateBoard(gameId, moveIndex) {
-      const parts = gameId.split('-');
-      const chapterId = parts[0] + '-' + parts[1];
-      const gameIdx = parseInt(parts[3]);
+    function getGameFromId(gameId) {
+      const parts = gameId.split('_');
+      const chapterId = parts[0];
+      const gameIdx = parseInt(parts[2]);
       const chapter = chapters.find(c => c.id === chapterId);
-      if (!chapter) return;
-      const game = chapter.games[gameIdx];
+      if (!chapter) return null;
+      return { chapter, game: chapter.games[gameIdx] };
+    }
+
+    function updateBoard(gameId, moveIndex) {
+      const result = getGameFromId(gameId);
+      if (!result) return;
+      const { chapter, game } = result;
       if (!game) return;
       
       game.currentMove = moveIndex;
@@ -723,12 +728,9 @@
     }
 
     function updateMoveList(gameId) {
-      const parts = gameId.split('-');
-      const chapterId = parts[0] + '-' + parts[1];
-      const gameIdx = parseInt(parts[3]);
-      const chapter = chapters.find(c => c.id === chapterId);
-      if (!chapter) return;
-      const game = chapter.games[gameIdx];
+      const result = getGameFromId(gameId);
+      if (!result) return;
+      const { game } = result;
       if (!game) return;
       
       const list = document.getElementById('moves-' + gameId);
@@ -750,12 +752,9 @@
     }
 
     function navigateMove(gameId, direction) {
-      const parts = gameId.split('-');
-      const chapterId = parts[0] + '-' + parts[1];
-      const gameIdx = parseInt(parts[3]);
-      const chapter = chapters.find(c => c.id === chapterId);
-      if (!chapter) return;
-      const game = chapter.games[gameIdx];
+      const result = getGameFromId(gameId);
+      if (!result) return;
+      const { game } = result;
       if (!game) return;
       
       let newIndex = game.currentMove || 0;
@@ -799,6 +798,7 @@
       document.getElementById('pgn-input').value = '';
       saveToStorage();
       renderChapters();
+      errorEl.innerHTML = '<div class="success-message">Game added!</div>';
       
       setTimeout(() => {
         document.getElementById(chapter.id).scrollIntoView({ behavior: 'smooth' });
@@ -822,15 +822,32 @@
       });
     }
 
-    // Save book title/subtitle on edit
+    function exportBook() {
+      const data = {
+        title: document.getElementById('book-title').textContent,
+        subtitle: document.getElementById('book-subtitle').textContent,
+        chapters: chapters.map(c => ({
+          title: c.title,
+          content: c.content,
+          games: c.games.map(g => ({ headers: g.headers, moves: g.moves }))
+        }))
+      };
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'schaakboek-content.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     document.getElementById('book-title').addEventListener('blur', saveToStorage);
     document.getElementById('book-subtitle').addEventListener('blur', saveToStorage);
 
-    // Load on start
     window.addEventListener('load', () => {
       loadFromStorage();
       
-      // Only add sample games if no saved data
       if (!localStorage.getItem(STORAGE_KEY)) {
         const samplePgn1 = `1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Nxc3 9. bxc3 Bxc3 10. Qb3 Bf6 11. Re1 Be7 12. Rxe4 d6 13. Bg5 Bxg5 14. Qxg5 O-O`;
         const samplePgn2 = `1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#`;
